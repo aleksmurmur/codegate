@@ -5,7 +5,7 @@
 # for a task whose PR/MR already exists, means a new task was started without Phase 0 — the
 # work would land on the wrong branch.
 
-SCRIPTS="$(cd "$(dirname "$0")" && pwd)/../scripts"  # this hook's own version, not the checkout's
+SCRIPTS="$(cd "$(dirname "$0")" && pwd)/../scripts"  # this hook's own checkout (hook.sh runs the checkout's hook)
 PY=$(command -v python3 2>/dev/null)
 "${PY:-false}" -c "" 2>/dev/null || PY=$(command -v python 2>/dev/null)
 "${PY:-false}" -c "" 2>/dev/null || exit 0

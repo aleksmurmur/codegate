@@ -423,6 +423,31 @@ prompts (`quality-gate-arch-code`, `quality-gate-security`, `quality-gate-testin
   local edits (local vs baseline), and offer to move each into `rules-stack.md` — only with a
   yes.
 
+**Skills and hooks follow the checkout** — upstream has `.claude/codegate/hook.sh` and baseline
+did not. Claude Code reads skills, commands, `settings.json` and `CLAUDE.md` from the folder a
+session was started in, also after the session moves into a worktree; codegate's are now thin
+there and load the rest from the checkout the session works in.
+- Codegate's skills and commands are thin files now; their text moved to
+  `.claude/codegate/skills/<name>.md` and `.claude/codegate/commands/<name>.md`. One the project
+  had edited (local vs baseline, as in §4): do not merge the thin file and do not resolve it in
+  §5 — stage upstream's thin file as is (drop the path from `$WORK/conflicts`; resolution-log
+  `took-upstream`), carry the local edit into the matching body file in `$STAGING`, and list
+  each: "kept your change to <name> in .claude/codegate/…". In a command body write "the
+  arguments" for `$ARGUMENTS` — only the thin file gets it filled in. The project's own skills
+  and commands are not touched.
+- `$STAGING/.claude/settings.json`: every entry that runs one of codegate's hooks
+  (`post-compact`, `task-context`, `pre-agent`, `pre-write`, `pre-push`, `post-stop`) by its
+  path must run `bash "${CLAUDE_PROJECT_DIR:-.}/.claude/codegate/hook.sh" <name>` instead, as
+  upstream does, and upstream's `EnterWorktree` entry must be there. The 3-way merge does that
+  when the project left those entries alone; check either way. The project's own hook entries
+  stay as they are. `grep -n '\.claude/hooks/' .claude/settings.local.json`: an entry naming a
+  codegate hook there would run it a second time, from the start folder — point it at
+  `hook.sh` too, or remove it with a yes.
+- Tell the user in one line: it works for sessions started in a folder that has this update —
+  once it is on the base branch, bring the main checkout to it (it is where sessions usually
+  start). A session started there will not enter a worktree whose branch predates the update;
+  it says to open a new session in that worktree and run `/cg-resume`.
+
 ---
 
 ## 7. Build the new manifest

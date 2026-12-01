@@ -3,7 +3,7 @@
 # Fires when the agent stops (Stop event). Copies this checkout's sessions into the shared
 # store: most session writes go through the shell, so no write hook sees them.
 
-SCRIPTS="$(cd "$(dirname "$0")" && pwd)/../scripts"  # this hook's own version, not the checkout's
+SCRIPTS="$(cd "$(dirname "$0")" && pwd)/../scripts"  # this hook's own checkout (hook.sh runs the checkout's hook)
 PY=$(command -v python3 2>/dev/null)
 "${PY:-false}" -c "" 2>/dev/null || PY=$(command -v python 2>/dev/null)
 "${PY:-false}" -c "" 2>/dev/null || exit 0

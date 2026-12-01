@@ -5,7 +5,7 @@
 
 # Python runs every check below. Without it the parsing silently yields nothing and the hook
 # would let everything through; the Windows Store stub `python3` exists but does not run.
-SCRIPTS="$(cd "$(dirname "$0")" && pwd)/../scripts"  # this hook's own version, not the checkout's
+SCRIPTS="$(cd "$(dirname "$0")" && pwd)/../scripts"  # this hook's own checkout (hook.sh runs the checkout's hook)
 PY=$(command -v python3 2>/dev/null)
 "${PY:-false}" -c "" 2>/dev/null || PY=$(command -v python 2>/dev/null)
 if ! "${PY:-false}" -c "" 2>/dev/null; then
