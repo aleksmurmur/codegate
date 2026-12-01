@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/post-compact.sh\""
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/codegate/hook.sh\" post-compact"
           }
         ]
       }
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/task-context.sh\""
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/codegate/hook.sh\" task-context"
           }
         ]
       }
@@ -26,16 +26,16 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/pre-agent.sh\""
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/codegate/hook.sh\" pre-agent"
           }
         ]
       },
       {
-        "matcher": "Write|Edit",
+        "matcher": "Write|Edit|MultiEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/pre-write.sh\""
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/codegate/hook.sh\" pre-write"
           }
         ]
       },
@@ -44,7 +44,16 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/pre-push.sh\""
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/codegate/hook.sh\" pre-push"
+          }
+        ]
+      },
+      {
+        "matcher": "EnterWorktree",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/codegate/hook.sh\" pre-enter-worktree"
           }
         ]
       }
@@ -54,7 +63,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/post-stop.sh\""
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/codegate/hook.sh\" post-stop"
           }
         ]
       }

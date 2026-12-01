@@ -54,6 +54,13 @@ Every task follows enforced phases before code reaches review:
 (`.claude/skills/cg-phase-N`) loaded when the phase starts, so they are not re-sent with every
 model call and every sub-agent.
 
+Skills, commands, `settings.json` and `CLAUDE.md` are read from the folder the Claude Code
+session was started in, also after it moves into a worktree. So those files are thin and stay
+put: a skill or command loads its text from `.claude/codegate/` of the checkout the session
+works in, and every hook goes through `.claude/codegate/hook.sh`, which runs the checkout's
+hook. A worktree whose thin layer differs (`.claude/codegate/shim-version`) is not entered from
+such a session — open a new session there and run `/cg-resume`.
+
 Hooks block the agent's `Write` and `Edit` tool calls at wrong phases. Bash-based writes (redirects, `sed -i`) are not intercepted — treat the hook as a guardrail, not a sandbox.
 
 ## Install

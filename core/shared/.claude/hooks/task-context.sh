@@ -5,7 +5,7 @@
 # the message continues it, concerns its open PR/MR, or is another task. It also records which
 # chat works in this folder, and warns when another chat did so recently.
 
-SCRIPTS="$(cd "$(dirname "$0")" && pwd)/../scripts"  # this hook's own version, not the checkout's
+SCRIPTS="$(cd "$(dirname "$0")" && pwd)/../scripts"  # this hook's own checkout (hook.sh runs the checkout's hook)
 PY=$(command -v python3 2>/dev/null)
 "${PY:-false}" -c "" 2>/dev/null || PY=$(command -v python 2>/dev/null)
 "${PY:-false}" -c "" 2>/dev/null || exit 0
@@ -54,6 +54,25 @@ if [ -n "$CHAT" ] && [ "$CHAT" != "-" ]; then
       MIN=$(printf '%s' "$OTHER" | sed -E 's/.*"minutes_ago": ?([0-9]+).*/\1/')
       LINE="$LINE Another chat worked in this folder $MIN min ago: if it may still be busy, start new tasks in a new worktree." ;;
   esac
+fi
+
+# The session was started in another checkout (it entered this one as a worktree): its skills,
+# commands and CLAUDE.md come from there. Say so when that mixes two codegates.
+LAUNCH="${CLAUDE_PROJECT_DIR:-}"
+if [ -n "$LAUNCH" ] && LAUNCH=$(cd "$LAUNCH" 2>/dev/null && pwd) && [ "$LAUNCH" != "$(pwd)" ]; then
+  SHIM_L=$(tr -d '[:space:]' < "$LAUNCH/.claude/codegate/shim-version" 2>/dev/null)
+  SHIM_C=$(tr -d '[:space:]' < .claude/codegate/shim-version 2>/dev/null)
+  if [ "$SHIM_L" != "$SHIM_C" ]; then
+    LINE="$LINE codegate: skills layout ${SHIM_L:-none} ≠ checkout layout ${SHIM_C:-none} — tell the user to open a new session in $ROOT and run /cg-resume."
+  elif [ -f CLAUDE.md ] && ! cmp -s CLAUDE.md "$LAUNCH/CLAUDE.md"; then
+    # Once per chat (a new id after /clear or compaction gets it again).
+    MARK="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/codegate/claude-md-seen"
+    KEY="$CHAT $ROOT $(git hash-object CLAUDE.md 2>/dev/null)"
+    if ! grep -qxF "$KEY" "$MARK" 2>/dev/null; then
+      mkdir -p "$(dirname "$MARK")" 2>/dev/null && printf '%s\n' "$KEY" >> "$MARK"
+      LINE="$LINE The CLAUDE.md loaded at session start is $LAUNCH's; this checkout's differs — Read $ROOT/CLAUDE.md now, its rules apply here."
+    fi
+  fi
 fi
 
 echo "$LINE"
