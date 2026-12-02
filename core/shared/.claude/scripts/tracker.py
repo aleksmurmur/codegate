@@ -3,13 +3,14 @@
 
 Codegate knows no tracker. It asks for abstract actions; the project's adapter decides what
 they mean in its tracker. Events:
-  started     — a task began (Phase 0): an item is created, or an existing one taken up
+  started     — a task began (Phase 0): its item, created or taken up, is now in progress
   pr_created  — its PR/MR exists (Phase 5)
   merged      — its PR/MR is merged (/cg-merged)
 
 Usage:
   tracker.py create --title T [--description D | --body-file F] [--type feature|bugfix|refactor]
                     [--project ALIAS] [--relates KEY:TYPE]... [--link URL]
+  tracker.py search --query TEXT [--project ALIAS]   items like TEXT, checked before a create
   tracker.py get    <KEY>           an existing item: title, plain-text description, state
   tracker.py event  <started|pr_created|merged> [--id ID]
   tracker.py move   <tracker state name> [--id ID]
@@ -29,7 +30,8 @@ project it is. Without --project an action is about this repository's own projec
 
 Without --id, `event`/`move`/`status`/`comment`/`link` use the item of the task on the
 checked-out branch (`tracker.json` of its session); the adapter always receives an explicit
---id. `create` never writes session files.
+--id. `create` never writes session files; it makes the item in the tracker's initial (to-do)
+state, and the task that takes the item on moves it with `event started`.
 
 Which tracker: the project option `tracker` (`.claude/scripts/cg-option.sh tracker`):
   none     — every call answers "skipped"; the workflow runs as without a tracker
@@ -41,8 +43,9 @@ Which tracker: the project option `tracker` (`.claude/scripts/cg-option.sh track
 The script takes exactly the arguments above (with --id resolved) and prints exactly one
 JSON line — the same contract this bridge prints:
   {"ok": true, "key": "ABC-12", "id": "...", "url": "...", ...}
-      `get` adds "description" (plain text) and "state"; `list` answers {"ok": true,
-      "items": [{"key", "id", "name", "state", "url"}, ...]}; `capabilities` answers
+      `get` adds "description" (plain text) and "state"; `list` and `search` answer {"ok": true,
+      "items": [{"key", "id", "name", "state", "url"}, ...]} — how loosely `search` matches is
+      the adapter's business; `capabilities` answers
       {"ok": true, "actions": [...]}, the names below
   {"ok": false, "skipped": true, "reason": "..."}   not configured / nothing to do
   {"ok": false, "error": "..."}                     the tracker refused or is unreachable
@@ -51,7 +54,7 @@ per-developer settings are the adapter's business and never belong in the repo.
 
 Capabilities are named `create`, `create:project`, `create:relates`, `create:link`,
 `create:body_file`, `relation:part_of`, `get`, `event:<name>`, `move`, `status`, `check`,
-`comment`, `link`, `list`. A script without `capabilities` is taken to support the original
+`comment`, `link`, `list`, `search`. A script without `capabilities` is taken to support the original
 set: create, get, event:started, event:pr_created, move, status, check. A call the script
 cannot make is answered {"ok": false, "delegate": "agent", "how": ".claude/tracker.md", "action": [...]}
 when tracker.md exists — the agent does it with the user's tools — and "skipped" otherwise.
@@ -145,6 +148,9 @@ def parse(argv: list[str]) -> argparse.Namespace:
     ls = sub.add_parser("list")
     ls.add_argument("--mine", action="store_true")
     ls.add_argument("--project")
+    q = sub.add_parser("search")
+    q.add_argument("--query", required=True)
+    q.add_argument("--project")
     sub.add_parser("check")
     sub.add_parser("capabilities")
     return p.parse_args(argv)

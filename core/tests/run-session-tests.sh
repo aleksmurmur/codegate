@@ -26,7 +26,7 @@ git init -q -b main "$REPO"
 g() { git -C "$REPO" -c user.email=t@t -c user.name=t "$@"; }
 install_into() {
     mkdir -p "$1/.claude/scripts" "$1/.claude/hooks"
-    cp "$SHARED/scripts/cg_session.py" "$1/.claude/scripts/"
+    cp "$SHARED/scripts/cg_session.py" "$SHARED/scripts/cg-option.sh" "$1/.claude/scripts/"
     cp "$SHARED/hooks/task-context.sh" "$SHARED/hooks/pre-agent.sh" "$1/.claude/hooks/"
 }
 install_into "$REPO"
@@ -211,6 +211,26 @@ OUT=$(hook task-context.sh two)
 case "$OUT" in *"no task on 'feature/D-4-d'"*) is "no task on the branch is said" yes yes ;; *) is "no task on the branch is said ($OUT)" no yes ;; esac
 OUT=$(hook task-context.sh three)
 case "$OUT" in *"Another chat worked in this folder"*) is "another live chat in the folder is flagged" yes yes ;; *) is "another live chat in the folder is flagged ($OUT)" no yes ;; esac
+
+echo ""
+echo "-- task-context.sh: a branch behind the base on workflow files --"
+behind() { case "$(hook task-context.sh three)" in *"behind origin/main"*) echo yes ;; *) echo no ;; esac; }
+g checkout -q main
+g commit -q --allow-empty -m "app change" && g update-ref refs/remotes/origin/main main
+g checkout -q feature/D-4-d
+is "base ahead on other files only: no warning"   "$(behind)" no
+g checkout -q main
+echo rules > "$REPO/CLAUDE.md" && g add CLAUDE.md && g commit -q -m "workflow change" && g update-ref refs/remotes/origin/main main
+is "the base branch itself is never warned"      "$(behind)" no
+g checkout -q feature/D-4-d
+is "base ahead on CLAUDE.md: warned"             "$(behind)" yes
+g merge -q --no-edit main
+is "after merging the base: no warning"          "$(behind)" no
+is "no origin: nothing fetched"                  "$(ls "$REPO/.git/codegate/base-fetched" 2>/dev/null)" ""
+g remote add origin "$ROOT/no-such-remote"
+hook task-context.sh three >/dev/null
+is "with origin: the hourly refresh is stamped"  "$(ls "$REPO/.git/codegate/base-fetched" 2>/dev/null | wc -l | tr -d ' ')" 1
+g remote remove origin
 
 echo ""
 echo "-- pre-agent.sh: elicitation and planning need a task --"

@@ -62,10 +62,10 @@ item. So a key that already has its branch is never put on another one.
       not a new task — it is rework of that branch (skill `cg-rework`), no new branch.
     - A session with it in an earlier state → that is the task itself, unfinished: continue it
       there (`/cg-resume` in its worktree, see `/cg-tasks`) instead of starting it again.
-    Then, after the branch exists, run `tracker.py event started --id <id>` for the ticket's item.
   - `{"ok": false}` → show the error, ask for the task text or another key.
     `{"skipped": true}` → no tracker: the key is just the ticket; ask what the task is.
-- **Otherwise** create the item: `python3 .claude/scripts/tracker.py create --type {type} --title "<short title>" --description "<task text>"`.
+- **Otherwise** look for the item first (CLAUDE.md, "Issue tracker": duplicates); the user picks
+  one → it is **the task is a tracker key** above. Else create the item: `python3 .claude/scripts/tracker.py create --type {type} --title "<short title>" --description "<task text>"`.
   A defect in a task that is already merged, or an extension of an existing task, is linked
   to it: add `--relates <ORIGINAL-KEY>:caused_by` (defect) or `--relates <ORIGINAL-KEY>:relates`
   (extension). A stacked task (§1) always gets a new item, never the current task's key:
@@ -79,6 +79,9 @@ item. So a key that already has its branch is never put on another one.
     as that file describes, then go on with the key you got.
   - `{"ok": false}` → show the error; ask: retry, a key by hand, or no key.
   Never invent a key. No key → drop `{ticket}` and its separator from the name.
+
+After the branch exists (§3), run `tracker.py event started --id <id>` for the ticket's item,
+taken or created alike: `create` leaves an item in the tracker's to-do state.
 
 ## 3. Branch (and worktree)
 

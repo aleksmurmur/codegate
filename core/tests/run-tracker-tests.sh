@@ -42,7 +42,7 @@ if sys.argv[1:] == ["capabilities"]:
     if mode in ("modern", "parent"):
         print(json.dumps({"ok": True, "actions": ["create", "create:project", "create:relates", "create:link",
             "create:body_file", "get", "event:started", "event:pr_created", "event:merged", "move", "status",
-            "check", "comment", "link", "list"] + (["relation:part_of"] if mode == "parent" else [])})); sys.exit(0)
+            "check", "comment", "link", "list", "search"] + (["relation:part_of"] if mode == "parent" else [])})); sys.exit(0)
     print("usage: adapter create|get|event|move|status|check", file=sys.stderr); sys.exit(2)
 print(json.dumps({"ok": True, "key": "X-1", "id": "1", "name": "Задача"}, ensure_ascii=False))
 EOF
@@ -123,6 +123,9 @@ rm -f "$CALLS"
 run capabilities
 expect "an adapter without capabilities has the original set" 0 "set(j['actions']) == {'create','get','event:started','event:pr_created','move','status','check'}"
 rm -f "$CALLS"
+run search --query "login fails"
+expect "search unsupported, no instructions: skipped, adapter unused" 0 "j['skipped'] and 'search' in j['reason'] and not calls"
+rm -f "$CALLS"
 run comment --body "Rework: qa"
 expect "comment unsupported, no instructions: skipped" 0 "j['skipped'] and 'comment' in j['reason'] and not calls"
 printf '# How to use the tracker\n' > "$PROJECT/.claude/tracker.md"
@@ -171,6 +174,9 @@ expect "part_of reaches an adapter that knows it, no warning" 0 "calls[-1] == ['
 rm -f "$CALLS"
 OUT=$(cd "$PROJECT" && CALLS="$CALLS" ADAPTER_MODE=modern "$PY" .claude/scripts/tracker.py list --mine 2>/dev/null); CODE=$?
 expect "list needs no item" 0 "calls == [['list', '--mine']]"
+rm -f "$CALLS"
+OUT=$(cd "$PROJECT" && CALLS="$CALLS" ADAPTER_MODE=modern "$PY" .claude/scripts/tracker.py search --query "вход по смс" --project web 2>/dev/null); CODE=$?
+expect "search passes query and project, needs no item" 0 "calls == [['search', '--query', 'вход по смс', '--project', 'web']]"
 rm -f "$CALLS"
 OUT=$(cd "$PROJECT" && CALLS="$CALLS" ADAPTER_MODE=modern "$PY" .claude/scripts/tracker.py event merged 2>/dev/null); CODE=$?
 expect "merged reaches an adapter that handles it" 0 "calls == [['event', 'merged', '--id', 'item-42']]"
