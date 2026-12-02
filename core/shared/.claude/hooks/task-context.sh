@@ -75,5 +75,19 @@ if [ -n "$LAUNCH" ] && LAUNCH=$(cd "$LAUNCH" 2>/dev/null && pwd) && [ "$LAUNCH" 
   fi
 fi
 
+# An old branch runs its own old codegate and project config. origin/<base> is refreshed at most
+# hourly, detached, so the hook never waits on the network.
+BASE=$(bash "$SCRIPTS/cg-option.sh" base_branch main 2>/dev/null | tr -d '[:space:]')
+if [ -n "$BRANCH" ] && [ "$BRANCH" != "$BASE" ]; then
+  STAMP="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/codegate/base-fetched"
+  if [ -z "$(find "$STAMP" -mmin -60 2>/dev/null)" ] && git remote get-url origin >/dev/null 2>&1; then
+    mkdir -p "$(dirname "$STAMP")" && touch "$STAMP"
+    (GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never git fetch -q origin "$BASE" </dev/null >/dev/null 2>&1 &)
+  fi
+  if [ -n "$(git log -1 --format=%h "HEAD..origin/$BASE" -- .claude CLAUDE.md 2>/dev/null)" ]; then
+    LINE="$LINE The workflow files (.claude/, CLAUDE.md) on '$BRANCH' are behind origin/$BASE — tell the user to merge $BASE into this branch before working on it."
+  fi
+fi
+
 echo "$LINE"
 exit 0

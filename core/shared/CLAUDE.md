@@ -74,7 +74,7 @@ sub-agent with the answer.
 ## Issue tracker
 
 Codegate knows no tracker. `python3 .claude/scripts/tracker.py` (contract in its docstring)
-passes abstract actions — create, get, event, comment, link, list — to the project's adapter
+passes abstract actions — create, search, get, event, comment, link, list — to the project's adapter
 (`.claude/tracker-adapter.py`, and/or `.claude/tracker.md` describing how to do an action
 with the user's own tracker tools). Every answer is one JSON line:
 `{"skipped": true}` → carry on as without a tracker; `{"delegate": "agent", "how": …}` → do
@@ -85,6 +85,11 @@ A tracker key in a branch name means the branch closes that item; a branch close
 item, and an item is closed by one branch. Work that needs more than one PR/MR (an epic, a
 stack) is a parent item and one item per PR/MR, linked `part_of` the parent. A key anywhere
 else — a commit message, a PR/MR description — is only a reference.
+
+Duplicates: before any `create`, `tracker.py search --query "<a few distinctive words of the
+title>"` (same `--project`). A plausible match other than an item the new one links to → show
+it and ask: "Already in the tracker: <key> «<name>» (<state>) <url>. Use it, or create a new
+item anyway?" No match, or `skipped` (the adapter cannot search) → create without asking.
 
 ## Hard rules
 

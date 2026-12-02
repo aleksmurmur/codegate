@@ -24,8 +24,10 @@ review concluded (Phase 4 §5). Session dir:
    `## Context` (one paragraph), `## Contract` (the interface they depend on — e.g. endpoints,
    fields, types, errors, events — as built, from the diff, not as planned), `## Semantics` (edge cases, what each value means),
    `## Rollout order` (relative to this PR/MR), `## Acceptance`, `## Links` (the PR/MR, this task).
-   Consuming repositories are told to read exactly these sections (`/cg-tracker snippet`). Show the drafts together and ask once: "Create these tasks?" (the user may edit
-   or drop any). Then for each confirmed draft, written to `{dir}/consumer-<alias>.md`:
+   Consuming repositories are told to read exactly these sections (`/cg-tracker snippet`). Search
+   for duplicates of each (CLAUDE.md, "Issue tracker"; with its `--project <alias>`), show the drafts
+   together with any match beside its draft, and ask once: "Create these tasks?" (the user may edit,
+   drop any, or take a match instead — then `tracker.py link --id <its id> --relates <KEY>:relates`). Then for each confirmed draft, written to `{dir}/consumer-<alias>.md`:
    `python3 .claude/scripts/tracker.py create --project <alias> --type feature --title "<title>" --body-file {dir}/consumer-<alias>.md --relates <KEY>:relates --link <PR url>`.
    Record the created keys in the audit log and add a `## Consumers` list to the PR/MR
    description where the host CLI allows (`gh pr edit`, `glab mr update`); otherwise give the
